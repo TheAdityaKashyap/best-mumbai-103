@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="data:," />
+  <title>BEST Mumbai – Route 103</title>
+  <style>
+    :html, body { height: 100%; }
+    body { margin: 0; overflow: hidden; background: #79a8c7; font-family: Inter, system-ui, Arial, sans-serif; color: #fff; }
+    canvas { display: block; }
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+    #topbar { position: absolute; left: 18px; right: 18px; top: 14px; display:flex; justify-content:space-between; align-items:flex-start; }
+    .panel { background: rgba(10,18,24,.78); border: 1px solid rgba(255,255,255,.16); border-radius: 10px; backdrop-filter: blur(7px); box-shadow: 0 8px 25px rgba(0,0,0,.22); }
+    #routeInfo { width: 260px; padding: 10px 12px; }
+    #routeInfo strong { color:#ffd34d; }
+    #speedBox { width: 150px; padding: 8px 12px; text-align:center; }
+    #speed { font-size:38px; font-weight:800; line-height:38px; }
+    #bottom { position:absolute; left:18px; bottom:16px; right:18px; display:flex; justify-content:space-between; align-items:flex-end; }
+    #busInfo { padding:10px 12px; min-width:250px; }
+    #minimap { width:210px; height:210px; pointer-events:auto; }
+    #mapCanvas { width:210px; height:210px; border-radius:10px; }
+    #centerMessage { position:absolute; left:50%; top:24%; transform:translateX(-50%); text-align:center; font-size:24px; text-shadow:0 2px 8px #000; }
+    #menu { position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:linear-gradient(120deg,rgba(7,18,26,.82),rgba(90,25,25,.72)); }
+    #menuCard { width:min(560px,calc(100vw - 36px)); padding:28px; text-align:center; }
+    #menu h1 { margin:0 0 4px; font-size:44px; letter: -1px; }
+    #menu h1 span { color:#ec2227; }
+    #menu .sub { color:#ffcf38; margin-bottom:22px; }
+    .menuGrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    button, select { font:inherit; }
+    button { border:1px solid rgba(255,255,255,.2); background:#b91c22; color:white; border-radius:8px; padding:12px 14px; cursor:pointer; }
+    button:hover { background:#de292f; }
+    select { background:#17212a; color:white; border:1px solid #4b5964; border-radius:6px; padding:8px; }
+    #controlsOverlay { display:none; position:absolute; inset:0; background:rgba(5,10,14,.94); padding:20px; overflow:auto; }
+    #controlsOverlay table { margin:auto; border-collapse:collapse; }
+    #controlsOverlay td { padding:7px 18px; border-bottom:1px solid #35424c; }
+    #pauseOverlay { display:none; position:fixed; inset:0; z-index:15; place-items:center; background:rgba(0,0,0,.48); }
+    #report { display:none; position:fixed; inset:0; z-index:25; place-items:center; background:rgba(5,12,18,.88); }
+    #reportCard { width:min(520px,calc(100vw - 40px)); padding:24px; text-align:center; }
+    #mobileControls { display:none; position:fixed; left:12px; right:12px; bottom:12px; z-index:10; justify-content:space-between; pointer-events:none; }
+    #mobileControls button { pointer-events:auto; width:58px; height:58px; border-radius:50%; font-size:20px; opacity:.78; }
+    @media (pointer:coarse), (max-width:760px) {
+      #mobileControls { display:flex; }
+      #routeInfo { width:210px; }
+      #minimap { width:150px; height:150px; }
+      #mapCanvas { width:150px; height:150px; }
+    }
+  </style>
+  <script type="importmap">
+  {"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <div id="topbar">
+      <div id="routeInfo" class="panel">
+        <strong>ROUTE 103</strong><br>
+        <span id="nextStop">R.C. Church</span><br>
+        <span id="stopDistance">0 m</span> · <span id="remaining">0 km remaining</span><br>
+        <span id="roadName">R.C. Church Junction</span>
+      </div>
+      <div id="speedBox" class="panel"><span id="speed">0</span><br>km/h</div>
+    </div>
+    <div id="centerMessage"></div>
+    <div id="bottom">
+      <div id="busInfo" class="panel">
+        <b>Battery</b> <span id="battery">100%</span> · <b id="gear">P</b> · <b id="doors">DOORS CLOSED</b><br>
+        <span id="passengers">0/70 passengers</span> · <span id="fare">₹0 fare</span><br>
+        <span id="indicators">No indicators</span> · <span id="parking">PARK BRAKE</span>
+      </div>
+      <div id="minimap" class="panel"><canvas id="mapCanvas" width="210" height="210"></canvas></div>
+    </div>
+  </div>
+  <div id="menu">
+    <div id="menuCard" class="panel">
+      <h1><span>BEST</span> Mumbai 103</h1>
+      <div class="sub">R.C. Church → Kamla Nehru Park</div>
+      <div class="menuGrid">
+        <button id="startBtn">Start Duty</button>
+        <button id="controlsBtn">Controls</button>
+        <label>Quality<select id="quality"><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label>
+        <label>Audio<select id="audioSetting"><option selected>On</option><option>Off</option></select></label>
+        <label>Time<select id="timeSetting"><option>Morning</option><option selected>Afternoon</option><option>Evening</option><option>Night</option></select></label>
+        <label>Weather<select id="weatherSetting"><option selected>Clear</option><option>Cloudy</option><option>Light Rain</option><option>Heavy Rain</option><option>Fog</option></select></label>
+      </div>
+      <div id="controlsOverlay">
+        <h2>Controls</h2>
+        <table><tr><td>W / S</td><td>Throttle / brake</td></tr><tr><td>A / D</td><td>Steering</td></tr><tr><td>R / N / D</td><td>Reverse / Neutral / Drive</td></tr><tr><td>Space</td><td>Parking brake</td></tr><tr><td>O / P</td><td>Open / close doors</td></tr><tr><td>Q / E</td><td>Left / right indicators</td></tr><tr><td>Z</td><td>Hazards</td></tr><tr><td>H / L / V</td><td>Horn / headlights / wipers</td></tr><tr><td>C / M / Esc</td><td>Camera / map / pause</td></tr></table>
+        <button id="backBtn" style="margin-top:14px">Back</button>
+      </div>
+    </div>
+  </div>
+  <div id="pauseOverlay"><div class="panel" style="padding:20px;text-align:center"><h2>Paused</h2><button id="resumeBtn">Resume</button></div></div>
+  <div id="report"><div id="reportCard" class="panel"></div></div>
+  <div id="mobileControls"><div><button data-key="a">◀</button><button data-key="d">▶</button></div><div><button data-key="w">▲</button><button data-key="s">▼</button></div></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

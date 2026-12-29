@@ -1,0 +1,75 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"name": "R.C. Church", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8310, 18.9249]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Colaba Causeway", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8302, 18.9264]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Electric House", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8293, 18.9282]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Hutatma Chowk", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8281, 18.9311]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Kala Ghoda", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8273, 18.9330]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "CSMT / Fort", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8260, 18.9357]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Churchgate", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8245, 18.9383]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Marine Drive North", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8230, 18.9410]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Marine Drive", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8215, 18.9438]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Girgaon Chowpatty", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8195, 18.9465]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Walkeshwar Junction", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8167, 18.9492]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Malabar Hill", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8135, 18.9517]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Boot House", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8088, 18.9541]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "Kamla Nehru Park", "route": "103"},
+      "geometry": {"type": "Point", "coordinates": [72.8055, 18.9562]}
+    }
+  ]
+}
