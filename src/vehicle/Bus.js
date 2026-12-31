@@ -40,9 +40,15 @@ export class Bus {
     const glass=new THREE.MeshPhysicalMaterial({color:0x18313d,roughness:.08,metalness:.12,transparent:true,opacity:.78,clearcoat:1});
     const rim=new THREE.MeshStandardMaterial({color:0xbac1c3,roughness:.25,metalness:.9});
     this.createBox([2.55,1.05,11.9],[0,1.02,0],red);
-    this.createBox([2.57,.42,11.95],[0,1.72,0],white);
-    this.createBox([2.58,.48,11.95],[0,2.15,0],red);
-    this.createBox([2.52,.45,11.9],[0,2.65,0],white);
+    const shell=(height,y,material,closedFront)=>{
+      for(const x of [-1.26,1.26])this.createBox([.06,height,11.95],[x,y,0],material);
+      this.createBox([2.58,height,.06],[0,y,5.95],material);
+      if(closedFront)this.createBox([2.58,height,.06],[0,y,-5.95],material);
+    };
+    shell(.42,1.72,white,true);
+    shell(.48,2.15,red,false);
+    shell(.45,2.65,white,false);
+    this.createBox([2.58,.2,.06],[0,2.86,-5.95],black);
     this.createBox([2.58,.18,12],[0,3.02,0],red);
     this.createBox([2.5,.25,2.2],[0,3.18,-3.2],white);
     this.createBox([2.28,.35,2.5],[0,3.15,-1.6],black);
@@ -52,7 +58,7 @@ export class Bus {
       this.createBox([.035,.72,1.85],[1.29,2.28,z],windowMat);
       this.createBox([.035,.72,1.85],[-1.29,2.28,z],windowMat);
     }
-    this.createBox([2.3,.88,.05],[0,2.18,-5.98],glass);
+    this.createBox([2.5,.95,.04],[0,2.4,-5.96],new THREE.MeshPhysicalMaterial({color:0x9fc4d2,roughness:.05,transparent:true,opacity:.18}));
     this.createBox([2.3,.58,.05],[0,1.88,5.98],glass);
     this.createBox([2.6,.28,12],[0,.65,0],black);
 
@@ -61,7 +67,7 @@ export class Bus {
       ctx.fillStyle='#f9cb34';ctx.font='bold 38px monospace';ctx.fillText('103 KAMLA NEHRU PARK',18,46);
     });
     const destMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.22),new THREE.MeshBasicMaterial({map:dest}));
-    destMesh.position.set(0,2.55,-6.02);this.group.add(destMesh);
+    destMesh.position.set(0,2.86,-5.99);destMesh.rotation.y=Math.PI;this.group.add(destMesh);
 
     this.wheels=[];
     for(const z of [-3.55,3.55]){
@@ -137,16 +143,21 @@ export class Bus {
 
   update(dt,physicsInput={}) {
     const maxSpeed=this.gear==='R'?8:22;
-    let targetAccel=0;
-    if(this.gear==='D') targetAccel=(this.throttle*3.4)-(this.brake*5.5);
-    if(this.gear==='R') targetAccel=(-this.throttle*2.2)-(this.brake*4.5);
-    if(this.gear==='N'||this.gear==='P'||this.parkingBrake) targetAccel=-this.speed*.8;
-    const regen=this.brake>.05&&this.speed>0;
-    if(regen)this.battery=Math.min(100,this.battery+dt*this.brake*this.speed*.002);
+    const canDrive=!this.parkingBrake&&this.battery>0;
+    let drive=0;
+    if(canDrive&&this.gear==='D') drive=this.throttle*3.4;
+    if(canDrive&&this.gear==='R') drive=-this.throttle*2.2;
+    const rolling=this.speed*.08;
+    const holding=(this.parkingBrake||this.gear==='P')?6:0;
+    const braking=this.brake*5.5+holding;
+    const regen=this.brake>.05&&Math.abs(this.speed)>.1;
+    if(regen)this.battery=Math.min(100,this.battery+dt*this.brake*Math.abs(this.speed)*.002);
     else this.battery=Math.max(0,this.battery-dt*(.0012+this.throttle*.0018*Math.abs(this.speed)));
-    this.speed+=targetAccel*dt;
-    this.speed=THREE.MathUtils.clamp(this.speed,-8,maxSpeed);
-    if(Math.abs(this.speed)<.03&&targetAccel===0)this.speed=0;
+    this.speed+=(drive-rolling)*dt;
+    const decel=braking*dt;
+    if(Math.abs(this.speed)<=decel)this.speed=drive===0?0:this.speed;
+    else this.speed-=Math.sign(this.speed)*decel;
+    this.speed=THREE.MathUtils.clamp(this.speed,this.gear==='R'?-maxSpeed:0,this.gear==='R'?0:maxSpeed);
     this.steer=THREE.MathUtils.damp(this.steer,physicsInput.steer||0,5,dt);
     if(this.steeringWheel)this.steeringWheel.rotation.z=.25-this.steer*.9;
     const heading=this.group.rotation.y;
