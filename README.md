@@ -19,7 +19,7 @@ Drive an AC electric BEST bus along the South Mumbai Route 103 corridor from R.C
 | --- | --- |
 | `W` / `S` | Throttle / brake |
 | `A` / `D` | Steering |
-| `R` / `N` / `D` | Reverse / neutral / drive |
+| `R` / `N` / `G` | Reverse / neutral / drive |
 | `Space` | Parking brake |
 | `O` / `P` | Open / close doors |
 | `Q` / `E` | Left / right indicators |

@@ -39,7 +39,7 @@ addEventListener('keydown',(event)=>{
   if(!started||paused)return;
   if(key==='r')bus.setGear('R');
   if(key==='n')bus.setGear('N');
-  if(key==='d')bus.setGear('D');
+  if(key==='g')bus.setGear('D');
   if(key==='o'){bus.doorsOpen=true;audio.chime()}
   if(key==='p')bus.doorsOpen=false;
   if(key===' '){bus.parkingBrake=!bus.parkingBrake;keys[' ']=false}
@@ -108,20 +108,20 @@ createSignals();
 function setCamera(dt) {
   const busPos=bus.group.position.clone();
   const forward=new THREE.Vector3(-Math.sin(bus.group.rotation.y),0,-Math.cos(bus.group.rotation.y)).normalize();
-  const right=new THREE.Vector3(forward.z,0,-forward.x).normalize();
+  const right=new THREE.Vector3(-forward.z,0,forward.x).normalize();
   let target,position;
   if(cameraMode===0){
-    position=busPos.clone().add(right.multiplyScalar(.55)).add(new THREE.Vector3(0,2.72,0)).add(forward.clone().multiplyScalar(-.7));
-    target=position.clone().add(forward.clone().multiplyScalar(-20));
+    position=busPos.clone().add(right.clone().multiplyScalar(.48)).add(new THREE.Vector3(0,2.5,0)).add(forward.clone().multiplyScalar(4.9));
+    target=position.clone().add(forward.clone().multiplyScalar(20)).add(new THREE.Vector3(0,-1.4,0));
   }else if(cameraMode===1){
-    position=busPos.clone().add(new THREE.Vector3(0,2.22,1.8));
-    target=position.clone().add(forward.clone().multiplyScalar(-18));
+    position=busPos.clone().add(new THREE.Vector3(0,2.7,0)).add(forward.clone().multiplyScalar(-4.5));
+    target=position.clone().add(forward.clone().multiplyScalar(18)).add(new THREE.Vector3(0,-.6,0));
   }else if(cameraMode===2){
-    position=busPos.clone().add(forward.clone().multiplyScalar(10)).add(new THREE.Vector3(0,4.2,0));
+    position=busPos.clone().add(forward.clone().multiplyScalar(14)).add(new THREE.Vector3(0,4.2,0));
     target=busPos.clone().add(new THREE.Vector3(0,1.2,0));
   }else if(cameraMode===3){
-    position=busPos.clone().add(forward.clone().multiplyScalar(-10)).add(new THREE.Vector3(0,3.5,0));
-    target=busPos.clone();
+    position=busPos.clone().add(forward.clone().multiplyScalar(-16)).add(new THREE.Vector3(0,5.5,0));
+    target=busPos.clone().add(new THREE.Vector3(0,1.5,0));
   }else if(cameraMode===4){
     position=busPos.clone().add(right.clone().multiplyScalar(-9)).add(new THREE.Vector3(0,3,0));
     target=busPos.clone();
@@ -159,7 +159,10 @@ function updateDuty(dt) {
   const progress=route.nearestProgress(bus.group.position);
   if(currentStop<route.stops.length){
     const stopProgress=route.stopProgress(currentStop);
-    if(progress>=stopProgress-.012&&progress<=stopProgress+.014&&Math.abs(bus.speed)<.45){
+    if(progress>stopProgress+.014){
+      ui.message(`Missed stop: ${route.stops[currentStop].name}`,3);
+      currentStop++;
+    }else if(progress>=stopProgress-.012&&progress<=stopProgress+.014&&Math.abs(bus.speed)<.45){
       if(bus.doorsOpen){
         boardingTimer-=dt;
         if(boardingTimer<=0){
